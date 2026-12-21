@@ -125,11 +125,53 @@ anggrekku/
 ├── style.css              # Entry CSS
 ├── .htaccess              # Keamanan
 ├── preview.png            # Preview tema
+├── lib/                   # Berkas pendukung SLiMS (lihat bagian Folder Pendukung)
+├── plugin/                # Plugin pendukung (lihat bagian Folder Pendukung)
 ├── assets/                # CSS, JS, gambar, bendera, plugin (font-awesome, vegas)
 ├── citation/              # Template sitasi (APA, Chicago, MLA, Turabian)
 ├── pages/                 # Halaman pengunjung (laporan)
 └── parts/                 # Komponen layout (header, footer, home, search, dll.)
 ```
+
+## Folder Pendukung (lib & plugin)
+
+Selain folder tema, repositori ini menyertakan dua folder pendukung yang perlu
+ditempatkan di lokasi yang sesuai pada instalasi SLiMS.
+
+### `lib/`
+
+Berisi berkas pendukung yang dibaca langsung oleh core SLiMS (bukan oleh tema):
+
+- `lib/contents/pengunjung.inc.php` — rute cadangan halaman Pengunjung
+  (`index.php?p=pengunjung`). File ini dibaca oleh SLiMS (`Opac::loadFileContent`)
+  sebelum API plugin aktif, sehingga halaman laporan pengunjung tetap terbuka
+  walau pendaftaran menu plugin tidak aktif. Salin ke `lib/contents/` pada root
+  SLiMS.
+
+### `plugin/`
+
+Berisi plugin SLiMS yang dipakai oleh tema. Salin folder yang dibutuhkan ke
+`plugin/` pada root SLiMS, lalu aktifkan dari panel Admin.
+
+Plugin yang **dibutuhkan** oleh tema Anggrek:
+
+- `plugin/anggrek_slides/` — **Anggrek Slides**. Memilih folder gambar di dalam
+  `images/` sebagai sumber slide beranda. Menambah menu Admin → System → Slide
+  Anggrek (pilih folder, unggah/hapus gambar). Wajib agar fitur slide beranda
+  berfungsi penuh.
+- `plugin/anggrek_marc/` — **Anggrek MARC Download**. Menyediakan unduhan file
+  MARC (`.mrc`) per judul lewat `index.php?p=marc-download&id=NOMOR`. Dipakai
+  oleh tombol "MARC Download" di halaman detail dan daftar koleksi.
+
+Plugin lain yang ikut terlampir (opsional, tidak wajib untuk tema):
+
+- `biblio_adv_log.plugin.php` — pencatatan log lanjutan bibliografi.
+- `item_code_search.plugin.php` — pencarian berdasarkan kode eksemplar.
+- `slims-buku-induk-main/` — modul buku induk (beserta arsip `.zip`).
+- `xiaozhi_mcp_api/` — integrasi API MCP (beserta arsip `.zip`).
+
+> Catatan: arsip `.zip` di folder `plugin/` adalah cadangan/back-up plugin;
+> gunakan folder plugin yang sudah diekstrak untuk instalasi.
 
 ## Lisensi
 
