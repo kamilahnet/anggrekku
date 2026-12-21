@@ -1,0 +1,42 @@
+# Nonaktifkan daftar isi folder
+Options -Indexes
+
+# Arahkan semua akses langsung ke folder tema ke domain utama.
+# Aset publik (assets/) dan preview.png tetap bisa diakses.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Folder tema (dengan atau tanpa garis miring, index.php, dan sejenisnya)
+  RewriteRule ^$ https://smpn2pajangan.library.sch.id/ [R=301,L,NE]
+
+  RewriteCond %{REQUEST_URI} !^/template/anggrekku/assets/
+  RewriteCond %{REQUEST_URI} !^/template/anggrekku/preview\.png$
+  RewriteRule ^.*$ https://smpn2pajangan.library.sch.id/ [R=301,L,NE]
+</IfModule>
+
+# Pengaman tambahan bila mod_rewrite tidak aktif
+<IfModule !mod_rewrite.c>
+  RedirectMatch 301 ^/template/anggrekku/?$ https://smpn2pajangan.library.sch.id/
+</IfModule>
+
+# Blokir file arsip/cadangan yang tidak boleh diunduh
+<FilesMatch "\.(zip|bak|old|log|sql)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Blokir file tersembunyi (mis. .htaccess, .env)
+<FilesMatch "^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

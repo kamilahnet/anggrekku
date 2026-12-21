@@ -1,0 +1,4 @@
+[10-Dec-2026 10:07:38 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function __() in /home/librarys/smpn2pajangan.library.sch.id/template/anggrekku/parts/_modal_advanced.php:5
+Stack trace:
+#0 {main}
+  thrown in /home/librarys/smpn2pajangan.library.sch.id/template/anggrekku/parts/_modal_advanced.php on line 5
