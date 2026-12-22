@@ -163,16 +163,6 @@ Plugin yang **dibutuhkan** oleh tema Anggrek:
   MARC (`.mrc`) per judul lewat `index.php?p=marc-download&id=NOMOR`. Dipakai
   oleh tombol "MARC Download" di halaman detail dan daftar koleksi.
 
-Plugin lain yang ikut terlampir (opsional, tidak wajib untuk tema):
-
-- `biblio_adv_log.plugin.php` — pencatatan log lanjutan bibliografi.
-- `item_code_search.plugin.php` — pencarian berdasarkan kode eksemplar.
-- `slims-buku-induk-main/` — modul buku induk (beserta arsip `.zip`).
-- `xiaozhi_mcp_api/` — integrasi API MCP (beserta arsip `.zip`).
-
-> Catatan: arsip `.zip` di folder `plugin/` adalah cadangan/back-up plugin;
-> gunakan folder plugin yang sudah diekstrak untuk instalasi.
-
 ## Lisensi
 
 Tema ini dibuat untuk keperluan internal Perpustakaan Anggrek Bulan — SMP Negeri 2 Pajangan.
