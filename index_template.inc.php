@@ -6,18 +6,60 @@
 // Lapisan kompatibilitas: harus dimuat sebelum anggrekImages() dipakai.
 require_once __DIR__ . '/compat.inc.php';
 
-// Auto-detect ISBN yang diketik/scan di kolom keywords, lalu arahkan ke
-// pencarian ISBN (keywords tidak mencakup ISBN di SLiMS).
-if (isset($_GET['keywords']) && !isset($_GET['isbn']) && !isset($_GET['author'])
-    && !isset($_GET['subject']) && !isset($_GET['title']) && !isset($_GET['item_code'])) {
+// Auto-detect ISBN yang diketik/scan, lalu cari dengan mengabaikan tanda '-'
+// dan spasi yang mungkin tersimpan di database (isbn_issn).
+$isbnCandidate = null;
+if (isset($_GET['isbn'])) {
+    $isbnCandidate = trim((string)$_GET['isbn']);
+} elseif (isset($_GET['keywords']) && !isset($_GET['author']) && !isset($_GET['subject'])
+    && !isset($_GET['title']) && !isset($_GET['item_code'])) {
     $kw = trim((string)$_GET['keywords']);
-    $digits = preg_replace('/[\s-]/', '', $kw);
-    if (preg_match('/^\d{9}[\dXx]$/', $digits) || preg_match('/^\d{13}$/', $digits)) {
-        $qs = $_GET;
-        unset($qs['keywords']);
-        $qs['isbn'] = $kw;
-        header('Location: ' . ($_SERVER['PHP_SELF'] ?? 'index.php') . '?' . http_build_query($qs));
-        exit;
+    $d = preg_replace('/[\s-]/', '', $kw);
+    if (preg_match('/^\d{9}[\dXx]$/', $d) || preg_match('/^\d{13}$/', $d)) {
+        $isbnCandidate = $kw;
+    }
+}
+if ($isbnCandidate !== null) {
+    $digits = strtoupper(preg_replace('/[\s-]/', '', $isbnCandidate));
+    if (preg_match('/^\d{9}[\dX]$/', $digits) || preg_match('/^\d{13}$/', $digits)) {
+        // Cari biblio dengan mengabaikan '-' dan spasi di DB.
+        $dbs = $GLOBALS['dbs'] ?? null;
+        $foundId = 0;
+        if (is_object($dbs)) {
+            $queries = array(
+            "SELECT biblio_id FROM biblio WHERE UPPER(REPLACE(REPLACE(isbn_issn,'-',''),' ','')) = ? AND opac_hide = 0 LIMIT 1",
+            "SELECT biblio_id FROM biblio WHERE UPPER(REPLACE(REPLACE(isbn_issn,'-',''),' ','')) = ? LIMIT 1",
+        );
+        foreach ($queries as $q) {
+            $stmt = @$dbs->prepare($q);
+            if (!$stmt) {
+                continue;
+            }
+            $stmt->bind_param('s', $digits);
+            if (@$stmt->execute()) {
+                $res = $stmt->get_result();
+                if ($row = ($res ? $res->fetch_assoc() : null)) {
+                    $foundId = (int)($row['biblio_id'] ?? 0);
+                }
+                $stmt->close();
+                break;
+            }
+            $stmt->close();
+            // Jika gagal karena kolom opac_hide tidak ada, coba query berikutnya.
+        }
+        }
+        if ($foundId > 0) {
+            header('Location: ' . ($_SERVER['PHP_SELF'] ?? 'index.php') . '?p=show_detail&id=' . $foundId);
+            exit;
+        }
+        // Fallback: arahkan keywords -> isbn agar SLiMS tetap mencoba.
+        if (isset($_GET['keywords']) && !isset($_GET['isbn'])) {
+            $qs = $_GET;
+            unset($qs['keywords']);
+            $qs['isbn'] = $isbnCandidate;
+            header('Location: ' . ($_SERVER['PHP_SELF'] ?? 'index.php') . '?' . http_build_query($qs));
+            exit;
+        }
     }
 }
 
