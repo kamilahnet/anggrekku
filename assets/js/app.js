@@ -129,6 +129,14 @@ if (document.getElementById('search-wraper')) {
                 this.searchSubmit();
             },
             searchSubmit: function () {
+                // Deteksi otomatis ISBN (10/13 digit, boleh ada tanda '-') agar
+                // hasil scan barcode ISBN langsung mencari berdasarkan ISBN,
+                // bukan kata kunci umum (yang tidak mencakup ISBN).
+                var kw = (this.keywords || '').trim();
+                var digits = kw.replace(/[-\s]/g, '');
+                if (this.searchBy === 'keywords' && (/^\d{10}$/.test(digits) || /^\d{13}$/.test(digits))) {
+                    this.searchBy = 'isbn';
+                }
                 if (this.keywords !== '') this.saveKeyword();
                 window.location.href = `index.php?${this.searchBy}=${encodeURIComponent(this.keywords)}&search=search`;
             },
