@@ -134,7 +134,7 @@ if (document.getElementById('search-wraper')) {
                 // bukan kata kunci umum (yang tidak mencakup ISBN).
                 var kw = (this.keywords || '').trim();
                 var digits = kw.replace(/[-\s]/g, '');
-                if (this.searchBy === 'keywords' && (/^\d{10}$/.test(digits) || /^\d{13}$/.test(digits))) {
+                if (this.searchBy === 'keywords' && (/^\d{9}[\dXx]$/.test(digits) || /^\d{13}$/.test(digits))) {
                     this.searchBy = 'isbn';
                 }
                 if (this.keywords !== '') this.saveKeyword();
