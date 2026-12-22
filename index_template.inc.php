@@ -6,6 +6,21 @@
 // Lapisan kompatibilitas: harus dimuat sebelum anggrekImages() dipakai.
 require_once __DIR__ . '/compat.inc.php';
 
+// Auto-detect ISBN yang diketik/scan di kolom keywords, lalu arahkan ke
+// pencarian ISBN (keywords tidak mencakup ISBN di SLiMS).
+if (isset($_GET['keywords']) && !isset($_GET['isbn']) && !isset($_GET['author'])
+    && !isset($_GET['subject']) && !isset($_GET['title']) && !isset($_GET['item_code'])) {
+    $kw = trim((string)$_GET['keywords']);
+    $digits = preg_replace('/[\s-]/', '', $kw);
+    if (preg_match('/^\d{9}[\dXx]$/', $digits) || preg_match('/^\d{13}$/', $digits)) {
+        $qs = $_GET;
+        unset($qs['keywords']);
+        $qs['isbn'] = $kw;
+        header('Location: ' . ($_SERVER['PHP_SELF'] ?? 'index.php') . '?' . http_build_query($qs));
+        exit;
+    }
+}
+
 if ((int)($sysconf['template']['anggrek_enabled'] ?? $GLOBALS['sysconf']['template']['anggrek_enabled'] ?? 1) === 0) {
     $savedTpl = $sysconf['template'] ?? $GLOBALS['sysconf']['template'];
     $defaultTinfo = SB . 'template/default/tinfo.inc.php';
