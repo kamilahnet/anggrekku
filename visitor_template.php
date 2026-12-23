@@ -105,6 +105,9 @@ if (isset($_GET['select_lang'])) {
                 <button type="submit" class="anggrek-search-submit w-100 py-3 mt-2">
                     <i class="fas fa-sign-in-alt mr-2"></i><?= __('Check In') ?>
                 </button>
+                <p class="small text-muted mt-3 mb-0">
+                    <i class="fas fa-info-circle mr-1"></i>Absensi hanya 1 kali per hari. Jika sudah absen, data berikutnya diabaikan.
+                </p>
             </form>
 
             <div v-if="visitorNumber > 0" class="anggrek-visitor-number text-center mt-4 p-3 rounded-lg"
